@@ -12,6 +12,12 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Kalam:wght@400;700&display=swap"
       rel="stylesheet"
     />
+    <!-- Start DNS/TLS for the API and the Razorpay checkout before they are
+         needed, so the first data fetch and the "Pay" tap are not paying for a
+         cold connection handshake. -->
+    <link rel="preconnect" href="%VITE_API_BASE_URL%" crossorigin />
+    <link rel="preconnect" href="https://checkout.razorpay.com" crossorigin />
+    <link rel="dns-prefetch" href="https://api.razorpay.com" />
   </head>
   <body>
     <div id="root"></div>

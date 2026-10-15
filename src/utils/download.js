@@ -45,6 +45,20 @@ function wantsInlineView() {
   return !isAndroid && !isInApp;
 }
 
+/**
+ * True on phones/tablets (iOS included) and in-app browsers.
+ *
+ * Mobile browsers suspend the tab that opened a popup while the popup has
+ * focus, which freezes the async ticket call and leaves the popup blank. So on
+ * mobile we never open one - we navigate the current tab instead.
+ */
+function isMobileDevice() {
+  if (typeof navigator === "undefined") return false;
+  return /Android|iPhone|iPad|iPod|Mobile|Instagram|FBAN|FBAV|WebView/i.test(navigator.userAgent)
+    // iPadOS reports itself as a Mac; the touch-point check catches it.
+    || (typeof navigator.maxTouchPoints === "number" && navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+}
+
 function apiUrl(path) {
   const base = import.meta.env.VITE_API_BASE_URL || "";
   return base + path;
@@ -59,14 +73,21 @@ function notify(message) {
 /**
  * Opens the PDF via a real browser navigation.
  *
- * The window is opened synchronously inside the click handler, before any
- * await. Popup blockers only permit a window.open() that happens during user
- * activation; doing it after the ticket round-trip would be blocked on both
- * desktop and mobile.
+ * On desktop and iOS the destination tab is opened synchronously inside the
+ * click handler, before any await - popup blockers only permit a window.open()
+ * during user activation, and the ticket round-trip would otherwise push it out
+ * of that window. Android and in-app browsers are a forced download, so they
+ * navigate the current tab instead and never get a blank tab opened for them.
  */
 async function openViaTicket(note) {
-  const disposition = wantsInlineView() ? "inline" : "attachment";
-  const popup = window.open("", "_blank");
+  const inline = wantsInlineView();
+  const disposition = inline ? "inline" : "attachment";
+
+  // Open a popup only for desktop inline viewing. On mobile, popups can steal
+  // focus and suspend the opener's async ticket request (causing timeouts or
+  // duplicate requests) and can leave a blank tab. Navigating the current tab
+  // is safer on phones, and iOS Safari still displays inline PDFs in-place.
+  const popup = (!isMobileDevice() && inline) ? window.open("", "_blank") : null;
 
   try {
     const res = await client.post(
@@ -74,13 +95,21 @@ async function openViaTicket(note) {
       null,
       { timeout: 20000 }
     );
-    const url = apiUrl(res.data.url);
+    const ticketUrl = res.data?.url;
+    if (!ticketUrl) throw new Error("Download URL missing from ticket response");
+
+    // Older backends hand back a URL without the disposition, which silently
+    // forces a download and breaks inline viewing. Carry it ourselves unless it
+    // is already there, so the client works against both backend versions.
+    const url = ticketUrl.includes("disposition=")
+      ? apiUrl(ticketUrl)
+      : apiUrl(ticketUrl) + (ticketUrl.includes("?") ? "&" : "?") + `disposition=${disposition}`;
 
     if (popup && !popup.closed) {
       popup.location.href = url;
     } else {
-      // Popup was blocked. A same-tab navigation still works, at the cost of
-      // leaving the app - acceptable, and still protected by the ticket.
+      // No popup (mobile/download) or it was blocked: same-tab navigation still
+      // works, and a ticket-protected attachment download keeps the page intact.
       window.location.href = url;
     }
   } catch (err) {

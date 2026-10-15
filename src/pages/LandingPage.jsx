@@ -162,10 +162,12 @@ export default function LandingPage({ user, setUser, onNavigate }) {
   const [purchaseStatus, setPurchaseStatus] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedBundle, setSelectedBundle] = useState(null);
+  const [notesNav, setNotesNav] = useState({ left: false, right: false });
 
   const termRef = useRef(null);
   const buyRef = useRef(null);
   const modalRef = useRef(null);
+  const notesTrackRef = useRef(null);
 
   // The catalogue is what makes the page look alive, so a failed request is
   // surfaced instead of silently leaving an empty list that reads as "this site
@@ -234,6 +236,31 @@ export default function LandingPage({ user, setUser, onNavigate }) {
   const scrollToBuy = useCallback(() => {
     document.getElementById("products")?.scrollIntoView({ behavior: "smooth" });
   }, []);
+
+  const updateNotesNav = useCallback(() => {
+    const el = notesTrackRef.current;
+    if (!el) return;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    setNotesNav({
+      left: el.scrollLeft > 4,
+      right: maxScroll > 4 && el.scrollLeft < maxScroll - 4,
+    });
+  }, []);
+
+  useEffect(() => {
+    updateNotesNav();
+    window.addEventListener("resize", updateNotesNav);
+    return () => window.removeEventListener("resize", updateNotesNav);
+  }, [updateNotesNav, notes]);
+
+  const scrollNotes = (dir) => {
+    const el = notesTrackRef.current;
+    if (!el) return;
+    const card = el.querySelector(".note-card-demo");
+    const gap = 20;
+    const step = card ? card.getBoundingClientRect().width + gap : el.clientWidth * 0.8;
+    el.scrollBy({ left: dir * step, behavior: "smooth" });
+  };
 
   const scrollFocusedIntoView = useCallback(() => {
     const active = document.activeElement;
@@ -577,7 +604,27 @@ export default function LandingPage({ user, setUser, onNavigate }) {
         }
         .kkn-root .product-card .card-btn.secondary:hover{border-color:var(--accent);color:var(--accent);}
 
-        .kkn-root .note-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px;}
+        .kkn-root .notes-slider{position:relative;}
+        .kkn-root .notes-track{
+          display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;
+          padding:6px 4px 20px;margin:0 -4px;
+          scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;
+        }
+        .kkn-root .notes-track::-webkit-scrollbar{display:none;}
+        .kkn-root .notes-track .note-card-demo{flex:0 0 250px;scroll-snap-align:start;}
+        .kkn-root .notes-nav{
+          position:absolute;top:calc(50% - 30px);z-index:2;
+          width:40px;height:40px;border-radius:50%;padding:0;
+          display:flex;align-items:center;justify-content:center;
+          background:var(--surface);border:1px solid var(--border);color:var(--text);
+          cursor:pointer;font-size:16px;line-height:1;
+          box-shadow:0 8px 20px -8px rgba(0,0,0,0.25);
+          transition:opacity .2s, border-color .2s, color .2s, transform .15s;
+        }
+        .kkn-root .notes-nav:hover:not(:disabled){border-color:var(--accent);color:var(--accent);transform:scale(1.05);}
+        .kkn-root .notes-nav:disabled{opacity:0;pointer-events:none;}
+        .kkn-root .notes-nav.prev{left:-8px;}
+        .kkn-root .notes-nav.next{right:-8px;}
         .kkn-root .note-card-demo{
           background:var(--surface);border:1px solid var(--border);border-radius:14px;
           overflow:hidden;transition:transform .25s, box-shadow .25s, border-color .25s;
@@ -853,6 +900,8 @@ export default function LandingPage({ user, setUser, onNavigate }) {
           .kkn-root .step p{font-size:13.5px;}
           .kkn-root .section-title{font-size:22px;}
           .kkn-root .section-sub{font-size:13.5px;}
+          .kkn-root .notes-track .note-card-demo{flex:0 0 78%;}
+          .kkn-root .notes-nav{display:none;}
           .kkn-root .faq-q{font-size:14px;}
           .kkn-root footer .wrap{flex-direction:column;align-items:flex-start;}
         }
@@ -1092,29 +1141,49 @@ export default function LandingPage({ user, setUser, onNavigate }) {
                   New topics get added regularly, and they're included in your bundle.
                 </p>
               </Reveal>
-              <div className="note-grid">
-                {notes.filter((n) => n.active).map((note) => (
-                  <Reveal className="note-card-demo" key={note.id}>
-                    {note.thumbnailUrl && (
-                      <div className="thumb">
-                        <img src={resolveAsset(note.thumbnailUrl)} alt={note.title} loading="lazy" />
+              <div className="notes-slider">
+                <div className="notes-track" ref={notesTrackRef} onScroll={updateNotesNav}>
+                  {notes.filter((n) => n.active).map((note) => (
+                    <Reveal className="note-card-demo" key={note.id}>
+                      {note.thumbnailUrl && (
+                        <div className="thumb">
+                          <img src={resolveAsset(note.thumbnailUrl)} alt={note.title} loading="lazy" />
+                        </div>
+                      )}
+                      <div className="body">
+                        <div className="demo-title">{note.title}</div>
+                        <div className="demo-tag">{note.hasPdf ? "PDF Ready" : "Coming soon"}</div>
                       </div>
-                    )}
-                    <div className="body">
-                      <div className="demo-title">{note.title}</div>
-                      <div className="demo-tag">{note.hasPdf ? "PDF Ready" : "Coming soon"}</div>
-                    </div>
-                  </Reveal>
-                ))}
-                {notesLoading && notes.length === 0 && (
-                  <div style={{ color: "var(--text-dim)", fontSize: 14 }}>Loading notes…</div>
-                )}
-                {!notesLoading && notesError && (
-                  <div style={{ color: "#DC2626", fontSize: 14 }}>{notesError}</div>
-                )}
-                {!notesLoading && !notesError && notes.filter((n) => n.active).length === 0 && (
-                  <div style={{ color: "var(--text-dim)", fontSize: 14 }}>No notes available yet.</div>
-                )}
+                    </Reveal>
+                  ))}
+                  {notesLoading && notes.length === 0 && (
+                    <div style={{ color: "var(--text-dim)", fontSize: 14 }}>Loading notes…</div>
+                  )}
+                  {!notesLoading && notesError && (
+                    <div style={{ color: "#DC2626", fontSize: 14 }}>{notesError}</div>
+                  )}
+                  {!notesLoading && !notesError && notes.filter((n) => n.active).length === 0 && (
+                    <div style={{ color: "var(--text-dim)", fontSize: 14 }}>No notes available yet.</div>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  className="notes-nav prev"
+                  onClick={() => scrollNotes(-1)}
+                  disabled={!notesNav.left}
+                  aria-label="Previous notes"
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  className="notes-nav next"
+                  onClick={() => scrollNotes(1)}
+                  disabled={!notesNav.right}
+                  aria-label="Next notes"
+                >
+                  →
+                </button>
               </div>
               <div className="notes-more">
                 <button className="btn-buy" onClick={() => handleBuyBundle(PRODUCTS[2])}>

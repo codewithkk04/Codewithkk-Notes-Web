@@ -10,14 +10,27 @@ const BUNDLES = [
   { id: "combo", title: "Combo Bundle", price: 39, color: "#7C3AED", icon: "\u{26A1}" },
 ];
 
-function loadRazorpay(src) {
-  return new Promise((resolve) => {
+const RAZORPAY_SRC = "https://checkout.razorpay.com/v1/checkout.js";
+
+// One shared promise: the SDK is fetched at most once per page load and reused
+// by both the preload and the real checkout, instead of re-injecting the script
+// on every "Pay" tap. On a phone that fetch is the slowest part of checkout, so
+// starting it early is what keeps the tap feeling instant.
+let razorpayPromise = null;
+
+function loadRazorpay() {
+  if (typeof window !== "undefined" && window.Razorpay) return Promise.resolve(true);
+  if (razorpayPromise) return razorpayPromise;
+  razorpayPromise = new Promise((resolve) => {
     const script = document.createElement("script");
-    script.src = src;
+    script.src = RAZORPAY_SRC;
+    script.async = true;
     script.onload = () => resolve(true);
-    script.onerror = () => resolve(false);
+    // Allow a retry if the first fetch failed (flaky mobile network).
+    script.onerror = () => { razorpayPromise = null; resolve(false); };
     document.body.appendChild(script);
   });
+  return razorpayPromise;
 }
 
 export default function UserDashboard({ user, onBack }) {
@@ -33,6 +46,12 @@ export default function UserDashboard({ user, onBack }) {
     loadData();
   }, [user]);
 
+  // Warm the checkout SDK in the background so the first "Pay" tap does not wait
+  // on the script download. Harmless for users who already purchased.
+  useEffect(() => {
+    loadRazorpay();
+  }, []);
+
   const resolveAsset = (url) =>
     url && !url.startsWith("http")
       ? `${import.meta.env.VITE_API_BASE_URL || ""}${url}`
@@ -40,28 +59,43 @@ export default function UserDashboard({ user, onBack }) {
 
   const loadData = async () => {
     setLoading(true);
-    try {
-      const notesRes = await getAllNotes();
-      setNotes(
-        (Array.isArray(notesRes.data) ? notesRes.data : []).map((n) => ({
-          ...n,
-          thumbnailUrl: resolveAsset(n.thumbnailUrl),
-        }))
-      );
-      if (user.userId) {
-        const checkRes = await checkPurchase(user.userId);
-        setHasPurchased(checkRes.data || purchasedRef.current);
-        if (checkRes.data) {
-          const purchRes = await getPurchaseByUserId(user.userId);
-          setPurchaseInfo(purchRes.data);
-        }
-      }
-      if (user.token) {
-        const meRes = await checkMyPurchase();
-        setHasPurchased(meRes.data?.purchased === true || purchasedRef.current);
-        if (meRes.data?.purchase) setPurchaseInfo(meRes.data.purchase);
-      }
-    } catch {}
+
+    // The catalogue and the two entitlement checks are independent, so fire them
+    // together. Awaiting them one-by-one turned a cold start into four sequential
+    // round trips, which is what made the dashboard crawl on mobile.
+    const notesPromise = getAllNotes()
+      .then((notesRes) => {
+        setNotes(
+          (Array.isArray(notesRes.data) ? notesRes.data : []).map((n) => ({
+            ...n,
+            thumbnailUrl: resolveAsset(n.thumbnailUrl),
+          }))
+        );
+      })
+      .catch(() => {});
+
+    const byIdPromise = user.userId
+      ? checkPurchase(user.userId)
+          .then((checkRes) => {
+            setHasPurchased((prev) => checkRes.data || prev || purchasedRef.current);
+            return checkRes.data ? getPurchaseByUserId(user.userId) : null;
+          })
+          .then((purchRes) => {
+            if (purchRes) setPurchaseInfo(purchRes.data);
+          })
+          .catch(() => {})
+      : Promise.resolve();
+
+    const mePromise = user.token
+      ? checkMyPurchase()
+          .then((meRes) => {
+            setHasPurchased((prev) => meRes.data?.purchased === true || prev || purchasedRef.current);
+            if (meRes.data?.purchase) setPurchaseInfo(meRes.data.purchase);
+          })
+          .catch(() => {})
+      : Promise.resolve();
+
+    await Promise.all([notesPromise, byIdPromise, mePromise]);
     setLoading(false);
   };
 
@@ -69,10 +103,15 @@ export default function UserDashboard({ user, onBack }) {
     setSelectedBundle(bundle);
     setPaying(true);
     try {
-      const res = await createOrder(bundle.price);
+      // Create the server order and load the checkout SDK at the same time.
+      // Serialising them added the whole script download to the wait after the
+      // tap, which is the delay people notice on a phone.
+      const [res, loaded] = await Promise.all([
+        createOrder(bundle.price),
+        loadRazorpay(),
+      ]);
       const { orderId, amount, currency, key } = res.data;
 
-      const loaded = await loadRazorpay("https://checkout.razorpay.com/v1/checkout.js");
       if (!loaded) {
         alert("Failed to load Razorpay SDK");
         setPaying(false);
@@ -104,6 +143,9 @@ export default function UserDashboard({ user, onBack }) {
         },
         prefill: { email: user.email },
         theme: { color: bundle.color },
+        // Fired when the buyer closes the checkout without paying - without this
+        // the Pay button stayed stuck on "Processing..." forever.
+        modal: { ondismiss: function () { setPaying(false); } },
       };
 
       const razorpay = new window.Razorpay(options);
