@@ -1144,7 +1144,11 @@ export default function LandingPage({ user, setUser, onNavigate }) {
               <div className="notes-slider">
                 <div className="notes-track" ref={notesTrackRef} onScroll={updateNotesNav}>
                   {notes.filter((n) => n.active).map((note) => (
-                    <Reveal className="note-card-demo" key={note.id}>
+                    // Plain div, not <Reveal>: these cards live in a horizontal
+                    // scroller, and the scroll-reveal observer could leave them
+                    // stuck at opacity:0 in some browsers, making the PDFs
+                    // invisible. The carousel itself is the interaction here.
+                    <div className="note-card-demo" key={note.id}>
                       {note.thumbnailUrl && (
                         <div className="thumb">
                           <img src={resolveAsset(note.thumbnailUrl)} alt={note.title} loading="lazy" />
@@ -1154,7 +1158,7 @@ export default function LandingPage({ user, setUser, onNavigate }) {
                         <div className="demo-title">{note.title}</div>
                         <div className="demo-tag">{note.hasPdf ? "PDF Ready" : "Coming soon"}</div>
                       </div>
-                    </Reveal>
+                    </div>
                   ))}
                   {notesLoading && notes.length === 0 && (
                     <div style={{ color: "var(--text-dim)", fontSize: 14 }}>Loading notes…</div>
