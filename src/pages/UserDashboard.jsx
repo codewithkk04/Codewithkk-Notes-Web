@@ -105,9 +105,10 @@ export default function UserDashboard({ user, onBack }) {
     try {
       // Create the server order and load the checkout SDK at the same time.
       // Serialising them added the whole script download to the wait after the
-      // tap, which is the delay people notice on a phone.
+      // tap, which is the delay people notice on a phone. The server prices the
+      // order from the bundle id, so the browser cannot change the amount.
       const [res, loaded] = await Promise.all([
-        createOrder(bundle.price),
+        createOrder(bundle.id),
         loadRazorpay(),
       ]);
       const { orderId, amount, currency, key } = res.data;
@@ -155,7 +156,8 @@ export default function UserDashboard({ user, onBack }) {
       });
       razorpay.open();
     } catch (err) {
-      alert("Failed to initiate payment");
+      const detail = err.response?.data?.error || err.response?.data?.message;
+      alert(detail ? `Payment could not start: ${detail}` : "Failed to initiate payment");
       setPaying(false);
     }
   };
