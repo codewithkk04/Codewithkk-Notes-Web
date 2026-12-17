@@ -261,7 +261,7 @@ export default function UserDashboard({ user, onBack }) {
               padding: 16, marginBottom: 32, maxWidth: 480, fontSize: 13, color: "#6B6B6B"
             }}>
               Purchased on: {purchaseInfo.purchaseDate ? new Date(purchaseInfo.purchaseDate).toLocaleDateString() : "-"}
-              {purchaseInfo.paymentId && <span> Â· Payment ID: {purchaseInfo.paymentId}</span>}
+              {purchaseInfo.paymentId && <span> · Payment ID: {purchaseInfo.paymentId}</span>}
             </div>
           )}
 

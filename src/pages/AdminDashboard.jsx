@@ -222,7 +222,7 @@ export default function AdminDashboard({ user, onLogout }) {
           <div style={styles.statCard}><div style={styles.statNum}>{stats.totalNotes}</div><div style={styles.statLabel}>Total Notes</div></div>
           <div style={styles.statCard}><div style={styles.statNum}>{stats.activeNotes}</div><div style={styles.statLabel}>Active Notes</div></div>
           <div style={styles.statCard}><div style={styles.statNum}>{stats.totalPurchases}</div><div style={styles.statLabel}>Total Purchases</div></div>
-          <div style={styles.statCard}><div style={styles.statNum}>â‚¹{stats.totalRevenue.toFixed(2)}</div><div style={styles.statLabel}>Total Revenue</div></div>
+          <div style={styles.statCard}><div style={styles.statNum}>₹{stats.totalRevenue.toFixed(2)}</div><div style={styles.statLabel}>Total Revenue</div></div>
         </> : <div style={{ color: "#A9BBAF" }}>Loading stats...</div>}
       </div>
     </div>
@@ -302,13 +302,13 @@ export default function AdminDashboard({ user, onLogout }) {
                   </div>
                 </div>
               </td>
-              <td style={styles.td}>â‚¹{n.price}</td>
+              <td style={styles.td}>₹{n.price}</td>
               <td style={styles.td}>
                 {n.pdfUrl ? (
                   <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                     <span style={{ fontSize: 10, color: "#A9BBAF" }}>{n.pdfUrl.split("/").pop()}</span>
                     <div>
-                      <a href={resolveAsset(n.pdfUrl)} target="_blank" rel="noopener noreferrer" style={{ color: "#E8C468", fontSize: 11, textDecoration: "none" }}>View â†’</a>
+                      <a href={resolveAsset(n.pdfUrl)} target="_blank" rel="noopener noreferrer" style={{ color: "#E8C468", fontSize: 11, textDecoration: "none" }}>View →</a>
                       <button onClick={() => downloadNote(n)} style={{ color: "#E8C468", fontSize: 11, background: "none", border: "none", cursor: "pointer", padding: 0, marginLeft: 10 }}>Download</button>
                     </div>
                   </div>
@@ -385,7 +385,7 @@ export default function AdminDashboard({ user, onLogout }) {
             <td style={styles.td}>{p.userId}</td>
             <td style={styles.td}>{p.paymentId || "-"}</td>
             <td style={styles.td}>{p.orderId || "-"}</td>
-            <td style={styles.td}>â‚¹{p.amount}</td>
+            <td style={styles.td}>₹{p.amount}</td>
             <td style={styles.td}>{p.purchaseDate ? new Date(p.purchaseDate).toLocaleDateString() : "-"}</td>
             <td style={styles.td}><span style={{ color: p.status === "completed" ? "#27c93f" : "#E8C468" }}>{p.status}</span></td>
           </tr>

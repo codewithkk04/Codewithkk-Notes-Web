@@ -43,41 +43,41 @@ const PRODUCTS = [
     id: "combo",
     badge: "Best Value",
     title: "Combo Bundle",
-    subtitle: "Interview Prep + Study Notes â€” everything in one place",
+    subtitle: "Interview Prep + Study Notes — everything in one place",
     price: 39,
     oldPrice: 398,
     color: "#7C3AED",
     features: [
       "All Interview Preparation PDFs",
       "All Study Notes & Cheatsheets",
-      "Lifetime access â€” no expiry",
+      "Lifetime access — no expiry",
       "Free updates forever",
       "Download anytime from dashboard",
-      "Save â‚¹6 vs buying separately",
+      "Save ₹6 vs buying separately",
     ],
   },
 ];
 
 const STEPS = [
   { num: "01", title: "Pick a bundle", body: "Choose Interview Prep, Study Notes, or grab the Combo." },
-  { num: "02", title: "Pay securely", body: "One-time Razorpay checkout â€” UPI, card, netbanking." },
+  { num: "02", title: "Pay securely", body: "One-time Razorpay checkout — UPI, card, netbanking." },
   { num: "03", title: "Download anytime", body: "Your dashboard stays unlocked. New PDFs appear automatically." },
 ];
 
 const FAQS = [
   { q: "What's the difference between the bundles?", a: "Interview Preparation focuses on interview-specific questions and prep. Study Notes are cheatsheets and handouts for learning. The Combo includes both at a discounted price." },
-  { q: "Can I upgrade to the Combo later?", a: "Yes â€” just purchase the Combo bundle and you'll get access to everything. Contact support if you need help." },
-  { q: "Do I get new PDFs added later, for free?", a: "Yes â€” whichever bundle you buy, every future PDF in that bundle is included at no extra cost." },
-  { q: "Is this a subscription?", a: "No â€” it's a single one-time payment for lifetime access. No renewals, no hidden charges." },
+  { q: "Can I upgrade to the Combo later?", a: "Yes — just purchase the Combo bundle and you'll get access to everything. Contact support if you need help." },
+  { q: "Do I get new PDFs added later, for free?", a: "Yes — whichever bundle you buy, every future PDF in that bundle is included at no extra cost." },
+  { q: "Is this a subscription?", a: "No — it's a single one-time payment for lifetime access. No renewals, no hidden charges." },
 ];
 
 const REVIEWS = [
-  { name: "Rahul Sharma", role: "Java Developer Â· Pune", quote: "The Interview Preparation bundle covered everything I got asked in my SDE-1 interviews. The Spring Boot notes alone are worth it." },
-  { name: "Priya Patel", role: "CS Student Â· Ahmedabad", quote: "The Study Notes are clean, to the point, zero fluff. Perfect for quick revision before exams." },
-  { name: "Aman Verma", role: "Backend Developer Â· Delhi", quote: "System Design + SQL + Postman in one place. Saved me hours of Googling. The Combo bundle is a steal." },
-  { name: "Sneha Kulkarni", role: "SDE Intern Â· Bengaluru", quote: "The 'Most Asked Interview Questions' PDF is gold. These notes were a big part of my internship prep." },
-  { name: "Vikram Singh", role: "Placement Aspirant Â· Lucknow", quote: "One-time payment, lifetime access, and new PDFs keep appearing. Best â‚¹22 I've spent on my career." },
-  { name: "Neha Gupta", role: "Full Stack Developer Â· Hyderabad", quote: "Recommended the Combo to my whole college batch. The Logic + Java + roadmap is perfect for beginners." },
+  { name: "Rahul Sharma", role: "Java Developer · Pune", quote: "The Interview Preparation bundle covered everything I got asked in my SDE-1 interviews. The Spring Boot notes alone are worth it." },
+  { name: "Priya Patel", role: "CS Student · Ahmedabad", quote: "The Study Notes are clean, to the point, zero fluff. Perfect for quick revision before exams." },
+  { name: "Aman Verma", role: "Backend Developer · Delhi", quote: "System Design + SQL + Postman in one place. Saved me hours of Googling. The Combo bundle is a steal." },
+  { name: "Sneha Kulkarni", role: "SDE Intern · Bengaluru", quote: "The 'Most Asked Interview Questions' PDF is gold. These notes were a big part of my internship prep." },
+  { name: "Vikram Singh", role: "Placement Aspirant · Lucknow", quote: "One-time payment, lifetime access, and new PDFs keep appearing. Best ₹22 I've spent on my career." },
+  { name: "Neha Gupta", role: "Full Stack Developer · Hyderabad", quote: "Recommended the Combo to my whole college batch. The Logic + Java + roadmap is perfect for beginners." },
 ];
 
 function Reveal({ children, className = "", as: Tag = "div", ...rest }) {
@@ -959,7 +959,7 @@ export default function LandingPage({ user, setUser, onNavigate }) {
 
       <div className={`kkn-drawer-backdrop ${mobileMenuOpen ? "open" : ""}`} onClick={closeMenu} />
       <div className={`kkn-drawer ${mobileMenuOpen ? "open" : ""}`} role="dialog" aria-label="Menu">
-        <button className="drawer-close" onClick={closeMenu} aria-label="Close menu">âœ•</button>
+        <button className="drawer-close" onClick={closeMenu} aria-label="Close menu">✕</button>
         {isLoggedIn && (
           <div className="drawer-user">
             <span className="avatar-lg">{avatarInitial}</span>
@@ -993,7 +993,7 @@ export default function LandingPage({ user, setUser, onNavigate }) {
           <div className="wrap">
             <div className="section-eyebrow">Your Library</div>
             <div className="section-title">All your notes, unlocked.</div>
-            <p className="section-sub">Download any PDF from your bundle â€” new ones appear automatically.</p>
+            <p className="section-sub">Download any PDF from your bundle — new ones appear automatically.</p>
             <div className="grid">
               {notes.filter((n) => n.active).map((note) => (
                 <div className="note-card" key={note.id}>
@@ -1006,7 +1006,7 @@ export default function LandingPage({ user, setUser, onNavigate }) {
                   <div className="ndesc">{note.description}</div>
                   {note.hasPdf ? (
                     <button className="nlink" onClick={() => downloadNote(note)} style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}>
-                      Download PDF â†’
+                      Download PDF →
                     </button>
                   ) : (
                     <span style={{ color: "var(--text-dim)", fontSize: 12 }}>Coming soon</span>
@@ -1014,7 +1014,7 @@ export default function LandingPage({ user, setUser, onNavigate }) {
                 </div>
               ))}
               {notes.length === 0 && notesLoading && (
-                <div style={{ color: "var(--text-dim)", fontSize: 14 }}>Loading notesâ€¦</div>
+                <div style={{ color: "var(--text-dim)", fontSize: 14 }}>Loading notes…</div>
               )}
               {notes.length === 0 && !notesLoading && notesError && (
                 <div style={{ color: "#DC2626", fontSize: 14 }}>{notesError}</div>
@@ -1035,36 +1035,36 @@ export default function LandingPage({ user, setUser, onNavigate }) {
                 <span className="accent">interviews &amp; studies.</span>
               </h1>
               <p className="hero-sub">
-                Handcrafted PDFs for Java developers â€” interview prep, study notes, and cheatsheets.
+                Handcrafted PDFs for Java developers — interview prep, study notes, and cheatsheets.
                 Pick a bundle or grab the combo for the best value.
               </p>
               <div className="hero-actions">
                 <button className="btn-buy" onClick={scrollToBuy}>
-                  View Bundles <span className="arrow">â†’</span>
+                  View Bundles <span className="arrow">→</span>
                 </button>
                 <div className="price-tag">
-                  Starting at <span className="new">â‚¹22</span>
+                  Starting at <span className="new">₹22</span>
                 </div>
               </div>
 
               <div className="terminal reveal in" ref={termRef}>
                 <div className="term-bar">
                   <span className="tdot"></span><span className="tdot"></span><span className="tdot"></span>
-                  <span className="term-title">bash â€” kk-notes</span>
+                  <span className="term-title">bash — kk-notes</span>
                 </div>
                 <div className="term-body">
                   <div className="term-line show"><span className="prompt">$</span> ./unlock-bundle --plan=premium</div>
                   <div className={`term-line ${lineVisible[0] ? "show" : ""}`}>
-                    â†’ scanning archive<span className="hl">... {notesLoading ? "scanning..." : `${Array.isArray(notes) ? notes.length : 0} PDFs found`}</span>
+                    → scanning archive<span className="hl">... {notesLoading ? "scanning..." : `${Array.isArray(notes) ? notes.length : 0} PDFs found`}</span>
                   </div>
                   <div className={`term-line ${lineVisible[1] ? "show" : ""}`}>
-                    â†’ bundles: <span className="hl">Interview Prep Â· Study Notes Â· Combo</span>
+                    → bundles: <span className="hl">Interview Prep · Study Notes · Combo</span>
                   </div>
                   <div className={`term-line ${lineVisible[2] ? "show" : ""}`}>
-                    â†’ access: <span className="y">lifetime</span> Â· updates: <span className="y">included forever</span>
+                    → access: <span className="y">lifetime</span> · updates: <span className="y">included forever</span>
                   </div>
                   <div className={`term-line ${lineVisible[3] ? "show" : ""}`}>
-                    â†’ combo price: <span className="y">â‚¹39</span> <span className="cursor"></span>
+                    → combo price: <span className="y">₹39</span> <span className="cursor"></span>
                   </div>
                 </div>
               </div>
@@ -1079,7 +1079,7 @@ export default function LandingPage({ user, setUser, onNavigate }) {
                   <div className="stat-label">PDFs Downloaded</div>
                 </div>
                 <div className="stat">
-                  <div className="stat-num"><CountUp end={4.9} decimals={1} suffix="â˜…" /></div>
+                  <div className="stat-num"><CountUp end={4.9} decimals={1} suffix="★" /></div>
                   <div className="stat-label">Average Rating</div>
                 </div>
                 <div className="stat">
@@ -1094,7 +1094,7 @@ export default function LandingPage({ user, setUser, onNavigate }) {
             <div className="wrap">
               <Reveal className="section-head">
                 <div className="section-eyebrow">Choose your bundle</div>
-                <div className="section-title">Three bundles, one goal â€” help you crack it.</div>
+                <div className="section-title">Three bundles, one goal — help you crack it.</div>
                 <p className="section-sub">
                   Each bundle is crafted for real interview prep and student revision. Pick what fits your needs.
                 </p>
@@ -1104,24 +1104,24 @@ export default function LandingPage({ user, setUser, onNavigate }) {
                   <Reveal className={`product-card ${p.id === "combo" ? "featured" : ""}`} key={p.id}>
                     <span className="card-badge">{p.badge}</span>
                     <div className="card-icon" style={{ background: `${p.color}15`, color: p.color }}>
-                      {p.id === "interview" ? "ðŸŽ¯" : p.id === "notes" ? "ðŸ“š" : "âš¡"}
+                      {p.id === "interview" ? "🎯" : p.id === "notes" ? "📚" : "⚡"}
                     </div>
                     <div className="card-title">{p.title}</div>
                     <div className="card-subtitle">{p.subtitle}</div>
                     <div className="card-price">
-                      <span className="amount" style={{ color: p.color }}>â‚¹{p.price}</span>
-                      <span className="old">â‚¹{p.oldPrice}</span>
+                      <span className="amount" style={{ color: p.color }}>₹{p.price}</span>
+                      <span className="old">₹{p.oldPrice}</span>
                     </div>
                     <ul className="card-features">
                       {p.features.map((f) => (
-                        <li key={f}><span className="check" style={{ color: p.color }}>âœ“</span> {f}</li>
+                        <li key={f}><span className="check" style={{ color: p.color }}>✓</span> {f}</li>
                       ))}
                     </ul>
                     <button
                       className={`card-btn ${p.id === "combo" ? "primary" : "secondary"}`}
                       onClick={() => handleBuyBundle(p)}
                     >
-                      Get {p.title} â€” â‚¹{p.price}
+                      Get {p.title} — ₹{p.price}
                     </button>
                   </Reveal>
                 ))}
@@ -1133,11 +1133,11 @@ export default function LandingPage({ user, setUser, onNavigate }) {
             <div className="wrap">
               <Reveal className="section-head">
                 <div className="section-eyebrow">
-                  What's inside / {notesLoading ? "â€¦" : notes.length} PDFs
+                  What's inside / {notesLoading ? "…" : notes.length} PDFs
                 </div>
                 <div className="section-title">A peek at the notes.</div>
                 <p className="section-sub">
-                  Every PDF is written and formatted for real interview prep and quick revision â€” not filler.
+                  Every PDF is written and formatted for real interview prep and quick revision — not filler.
                   New topics get added regularly, and they're included in your bundle.
                 </p>
               </Reveal>
@@ -1161,7 +1161,7 @@ export default function LandingPage({ user, setUser, onNavigate }) {
                     </div>
                   ))}
                   {notesLoading && notes.length === 0 && (
-                    <div style={{ color: "var(--text-dim)", fontSize: 14 }}>Loading notesâ€¦</div>
+                    <div style={{ color: "var(--text-dim)", fontSize: 14 }}>Loading notes…</div>
                   )}
                   {!notesLoading && notesError && (
                     <div style={{ color: "#DC2626", fontSize: 14 }}>{notesError}</div>
@@ -1177,7 +1177,7 @@ export default function LandingPage({ user, setUser, onNavigate }) {
                   disabled={!notesNav.left}
                   aria-label="Previous notes"
                 >
-                  â†
+                  ←
                 </button>
                 <button
                   type="button"
@@ -1186,12 +1186,12 @@ export default function LandingPage({ user, setUser, onNavigate }) {
                   disabled={!notesNav.right}
                   aria-label="Next notes"
                 >
-                  â†’
+                  →
                 </button>
               </div>
               <div className="notes-more">
                 <button className="btn-buy" onClick={() => handleBuyBundle(PRODUCTS[2])}>
-                  Unlock everything â€” â‚¹39 <span className="arrow">â†’</span>
+                  Unlock everything — ₹39 <span className="arrow">→</span>
                 </button>
               </div>
             </div>
@@ -1220,12 +1220,12 @@ export default function LandingPage({ user, setUser, onNavigate }) {
               <Reveal className="section-head">
                 <div className="section-eyebrow">Wall of love</div>
                 <div className="section-title">Learners who unlocked it.</div>
-                <p className="section-sub">Real people, real interviews â€” this is why the bundles keep selling.</p>
+                <p className="section-sub">Real people, real interviews — this is why the bundles keep selling.</p>
               </Reveal>
               <div className="review-grid">
                 {REVIEWS.map((r) => (
                   <Reveal className="review-card" key={r.name}>
-                    <div className="review-stars">â˜…â˜…â˜…â˜…â˜…</div>
+                    <div className="review-stars">★★★★★</div>
                     <p className="review-quote">"{r.quote}"</p>
                     <div className="review-author">
                       <span className="review-avatar">{r.name[0]}</span>
@@ -1269,7 +1269,7 @@ export default function LandingPage({ user, setUser, onNavigate }) {
 
       <footer>
         <div className="wrap">
-          <div className="fmark">codewith<span>_kk</span> notes â€” built for people who actually code.</div>
+          <div className="fmark">codewith<span>_kk</span> notes — built for people who actually code.</div>
           <div className="fsocial">
             <a href="#">YouTube</a>
             <a href="#">Instagram</a>
@@ -1281,7 +1281,7 @@ export default function LandingPage({ user, setUser, onNavigate }) {
       {showAuth && (
         <div className="kkn-overlay" onClick={() => setShowAuth(false)}>
           <div className="kkn-modal" ref={modalRef} onClick={(e) => e.stopPropagation()}>
-            <button className="close" onClick={() => setShowAuth(false)}>âœ•</button>
+            <button className="close" onClick={() => setShowAuth(false)}>✕</button>
             <h2>{authMode === "login" ? "Welcome back" : "Create account"}</h2>
             <p className="sub">
               {authMode === "login"
