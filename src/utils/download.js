@@ -60,8 +60,11 @@ function isMobileDevice() {
 }
 
 function apiUrl(path) {
-  const base = import.meta.env.VITE_API_BASE_URL || "";
-  return base + path;
+  // Normalise the join so a trailing slash in VITE_API_BASE_URL does not
+  // produce "//api/..." (which breaks Spring Security path matching).
+  const base = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
+  const p = path.startsWith("/") ? path : `/${path}`;
+  return base + p;
 }
 
 function notify(message) {

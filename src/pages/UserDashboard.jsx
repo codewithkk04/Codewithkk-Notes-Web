@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+﻿import { useState, useEffect, useRef } from "react";
 import { getAllNotes } from "../api/notes";
 import { checkPurchase, getPurchaseByUserId, checkMyPurchase } from "../api/bundle";
 import { createOrder, verifyPayment } from "../api/payment";
@@ -54,7 +54,7 @@ export default function UserDashboard({ user, onBack }) {
 
   const resolveAsset = (url) =>
     url && !url.startsWith("http")
-      ? `${import.meta.env.VITE_API_BASE_URL || ""}${url}`
+      ? `${(import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "")}${url.startsWith("/") ? url : `/${url}`}`
       : url;
 
   const loadData = async () => {
@@ -261,7 +261,7 @@ export default function UserDashboard({ user, onBack }) {
               padding: 16, marginBottom: 32, maxWidth: 480, fontSize: 13, color: "#6B6B6B"
             }}>
               Purchased on: {purchaseInfo.purchaseDate ? new Date(purchaseInfo.purchaseDate).toLocaleDateString() : "-"}
-              {purchaseInfo.paymentId && <span> · Payment ID: {purchaseInfo.paymentId}</span>}
+              {purchaseInfo.paymentId && <span> Â· Payment ID: {purchaseInfo.paymentId}</span>}
             </div>
           )}
 
@@ -311,3 +311,4 @@ export default function UserDashboard({ user, onBack }) {
     </div>
   );
 }
+
